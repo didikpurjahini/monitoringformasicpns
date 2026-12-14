@@ -384,7 +384,8 @@ class BknApplicantStatsService
                     continue;
                 }
 
-                if (!isset($agencyMap[$normalized])) {
+                $agencyId = $this->resolveAgencyId($normalized, $agencyMap);
+                if (!$agencyId) {
                     continue;
                 }
 
@@ -395,8 +396,8 @@ class BknApplicantStatsService
                     continue;
                 }
 
-                $result[$agencyMap[$normalized]] = [
-                    'agency_id' => $agencyMap[$normalized],
+                $result[$agencyId] = [
+                    'agency_id' => $agencyId,
                     'applicants' => $applicants,
                     'submitted' => $submitted,
                 ];
@@ -404,6 +405,34 @@ class BknApplicantStatsService
         }
 
         return array_values($result);
+    }
+
+    private function resolveAgencyId($normalized, array $agencyMap)
+    {
+        if (isset($agencyMap[$normalized])) {
+            return $agencyMap[$normalized];
+        }
+
+        // Beberapa arsip menampilkan singkatan di depan nama resmi,
+        // misalnya "Kemenlu Kementerian Luar Negeri". Cocokkan hanya
+        // nama resmi yang cukup panjang dan harus menghasilkan satu ID unik.
+        $matches = [];
+
+        foreach ($agencyMap as $knownName => $agencyId) {
+            if (strlen($knownName) < 12) {
+                continue;
+            }
+
+            if (strpos($normalized, $knownName) !== false) {
+                $matches[$knownName] = $agencyId;
+            }
+        }
+
+        if (count(array_unique(array_values($matches))) === 1 && !empty($matches)) {
+            return reset($matches);
+        }
+
+        return null;
     }
 
     private function normalizeHeader($value)
