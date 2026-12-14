@@ -83,8 +83,8 @@ class BknApplicantStatsService
                 $html = $response->body();
                 $rows = $this->extractStatisticsTable($html, $agencyMap);
 
-                if (empty($rows)) {
-                    $lastErrors[] = $source['url'] . ' tidak memiliki tabel instansi/pelamar/submit yang dapat dibaca';
+                if (count($rows) < 15) {
+                    $lastErrors[] = $source['url'] . ' hanya menghasilkan ' . count($rows) . ' instansi; snapshot parsial ditolak';
                     continue;
                 }
 
@@ -188,7 +188,7 @@ class BknApplicantStatsService
             $checked++;
             $rows = $this->extractStatisticsTable($html, $agencyMap);
 
-            if (empty($rows)) {
+            if (count($rows) < 15) {
                 continue;
             }
 
