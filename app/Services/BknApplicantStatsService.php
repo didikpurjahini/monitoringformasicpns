@@ -457,7 +457,7 @@ class BknApplicantStatsService
             'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12,
         ];
 
-        $pattern = '/(?:data\s+)?(?:per|hingga|update|tanggal)\s+(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})(?:\s+(?:pukul\s+)?(\d{1,2})[.:](\d{2}))?/iu';
+        $pattern = '/(?:data\s+)?(?:per|hingga|update|tanggal)\s+(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})(?:[,\s]+(?:pukul\s+)?(\d{1,2})[.:](\d{2}))?/iu';
 
         if (preg_match($pattern, $text, $matches)) {
             $month = $months[mb_strtolower($matches[2], 'UTF-8')] ?? null;
