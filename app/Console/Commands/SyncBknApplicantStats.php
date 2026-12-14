@@ -10,7 +10,7 @@ use Throwable;
 class SyncBknApplicantStats extends Command
 {
     protected $signature = 'bkn:sync-applicant-stats';
-    protected $description = 'Mengambil statistik pelamar dan submit per instansi dari publikasi resmi BKN';
+    protected $description = 'Mengambil statistik pelamar per instansi dari API/publikasi BKN dan arsip publik';
 
     public function handle(BknApplicantStatsService $service)
     {
@@ -21,22 +21,32 @@ class SyncBknApplicantStats extends Command
             'started_at' => now(),
         ]);
 
-        $this->info('Mencari publikasi statistik pelamar pada situs resmi BKN...');
+        $this->info('Memeriksa publikasi resmi BKN dan arsip statistik pelamar...');
 
         try {
             $result = $service->sync();
 
-            $this->line('Artikel diperiksa: ' . number_format($result['checked'], 0, ',', '.'));
+            $this->line('Artikel/halaman diperiksa: ' . number_format($result['checked'], 0, ',', '.'));
             $this->line('Snapshot instansi disimpan/diperbarui: ' . number_format($result['saved'], 0, ',', '.'));
 
+            if (!empty($result['captured_at'])) {
+                $this->line('Waktu data statistik: ' . $result['captured_at'] . ' WIB');
+            }
+
             if (empty($result['saved'])) {
-                $message = 'Tidak ditemukan tabel statistik terstruktur per instansi pada publikasi BKN yang diperiksa. Tidak ada data pelamar yang disimpan.';
+                $details = !empty($result['errors'])
+                    ? ' Detail: ' . implode(' | ', $result['errors'])
+                    : '';
+
+                $message = 'Tidak ditemukan tabel statistik instansi yang valid. Tidak ada data pelamar yang disimpan.' . $details;
+
                 $run->update([
                     'status' => 'failed',
                     'records_received' => 0,
                     'finished_at' => now(),
-                    'error_message' => $message,
+                    'error_message' => mb_substr($message, 0, 60000),
                 ]);
+
                 $this->error($message);
                 return self::FAILURE;
             }
@@ -48,9 +58,15 @@ class SyncBknApplicantStats extends Command
                 'error_message' => null,
             ]);
 
-            $this->info('Snapshot statistik instansi berhasil disimpan.');
+            $sourceType = $result['source_type'] ?? 'unknown';
+            $this->info('Sinkronisasi berhasil melalui sumber: ' . $sourceType);
+
             foreach ($result['sources'] as $source) {
                 $this->line('Sumber: ' . $source);
+            }
+
+            if ($sourceType === 'archive') {
+                $this->warn('Catatan: data berasal dari arsip publik yang merujuk publikasi BKN, bukan endpoint API resmi BKN.');
             }
 
             return self::SUCCESS;
