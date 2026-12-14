@@ -80,6 +80,18 @@ class MonitoringController extends Controller
                     ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
             }, 'applicant_captured_at')
             ->selectSub(function ($subquery) {
+                $subquery->from('applicant_stat_snapshots')
+                    ->select('source_url')
+                    ->whereColumn('applicant_stat_snapshots.agency_id', 'agencies.id')
+                    ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
+            }, 'applicant_source_url')
+            ->selectSub(function ($subquery) {
+                $subquery->from('applicant_stat_snapshots')
+                    ->select('source_name')
+                    ->whereColumn('applicant_stat_snapshots.agency_id', 'agencies.id')
+                    ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
+            }, 'applicant_source_name')
+            ->selectSub(function ($subquery) {
                 $subquery->from('formations')
                     ->selectRaw('COUNT(*)')
                     ->whereColumn('formations.agency_id', 'agencies.id');
