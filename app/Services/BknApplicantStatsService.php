@@ -255,18 +255,11 @@ class BknApplicantStatsService
             $id = $map[$this->normalizeName($canonical)] ?? null;
 
             if (!$id) {
-                foreach ($map as $name => $agencyId) {
-                    if (strpos($name, $this->normalizeName('kementerian kependudukan dan pembangunan keluarga')) !== false) {
-                        $id = $agencyId;
-                        break;
-                    }
-                }
+                continue;
             }
 
-            if ($id) {
-                foreach ($names as $alias) {
-                    $map[$this->normalizeName($alias)] = $id;
-                }
+            foreach ($names as $alias) {
+                $map[$this->normalizeName($alias)] = $id;
             }
         }
 
