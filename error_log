@@ -1,0 +1,9 @@
+[14-Dec-2026 14:18:26 UTC] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/tcinovas/monitoringformasicpns.tcinovasi.com/app/Console/Commands/SyncSscasnFormations.php on line 4
+[14-Dec-2026 14:36:16 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function array_is_list() in Command line code:8
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 8
+[14-Dec-2026 14:39:23 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function array_is_list() in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
