@@ -20,7 +20,11 @@ class Kernel extends ConsoleKernel
     
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Periksa publikasi statistik pelamar resmi BKN setiap hari pukul 07.45 WIB.
+        $schedule->command('bkn:sync-applicant-stats')
+            ->dailyAt('07:45')
+            ->timezone('Asia/Jakarta')
+            ->withoutOverlapping();
     }
 
     /**
