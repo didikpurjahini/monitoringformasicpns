@@ -88,7 +88,13 @@ class BknApplicantStatsService
                     continue;
                 }
 
-                $capturedAt = $this->extractCapturedAt($html, now());
+                $capturedAt = $this->extractCapturedAt($html, null);
+
+                if (!$capturedAt) {
+                    $lastErrors[] = $source['url'] . ' tidak mencantumkan tanggal/waktu rilis yang bisa diverifikasi';
+                    continue;
+                }
+
                 $saved = $this->saveSnapshot(
                     $rows,
                     $capturedAt,
@@ -431,16 +437,18 @@ class BknApplicantStatsService
 
     private function parseNumber($value)
     {
-        $digits = preg_replace('/[^0-9]/', '', (string) $value);
-
-        if ($digits === '') {
+        // Ambil angka pertama saja. Beberapa arsip menampilkan submit sebagai
+        // "1.613 (32,3%)"; menghapus semua karakter non-digit akan salah
+        // membaca nilai itu sebagai 1613323.
+        if (!preg_match('/[0-9][0-9.,]*/', (string) $value, $matches)) {
             return null;
         }
 
-        return (int) $digits;
+        $digits = preg_replace('/[^0-9]/', '', $matches[0]);
+        return $digits === '' ? null : (int) $digits;
     }
 
-    private function extractCapturedAt($html, Carbon $fallback)
+    private function extractCapturedAt($html, $fallback)
     {
         $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
         $months = [
