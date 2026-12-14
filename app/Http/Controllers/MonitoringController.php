@@ -62,6 +62,24 @@ class MonitoringController extends Controller
         $query = DB::table('agencies')
             ->select('agencies.*')
             ->selectSub(function ($subquery) {
+                $subquery->from('applicant_stat_snapshots')
+                    ->select('applicants')
+                    ->whereColumn('applicant_stat_snapshots.agency_id', 'agencies.id')
+                    ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
+            }, 'applicants_count')
+            ->selectSub(function ($subquery) {
+                $subquery->from('applicant_stat_snapshots')
+                    ->select('submitted')
+                    ->whereColumn('applicant_stat_snapshots.agency_id', 'agencies.id')
+                    ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
+            }, 'submitted_count')
+            ->selectSub(function ($subquery) {
+                $subquery->from('applicant_stat_snapshots')
+                    ->select('captured_at')
+                    ->whereColumn('applicant_stat_snapshots.agency_id', 'agencies.id')
+                    ->orderByDesc('captured_at')->orderByDesc('id')->limit(1);
+            }, 'applicant_captured_at')
+            ->selectSub(function ($subquery) {
                 $subquery->from('formations')
                     ->selectRaw('COUNT(*)')
                     ->whereColumn('formations.agency_id', 'agencies.id');
