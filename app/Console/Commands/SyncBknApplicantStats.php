@@ -26,6 +26,21 @@ class SyncBknApplicantStats extends Command
         try {
             $result = $service->sync();
 
+            $this->line('Artikel diperiksa: ' . number_format($result['checked'], 0, ',', '.'));
+            $this->line('Snapshot instansi disimpan/diperbarui: ' . number_format($result['saved'], 0, ',', '.'));
+
+            if (empty($result['saved'])) {
+                $message = 'Tidak ditemukan tabel statistik terstruktur per instansi pada publikasi BKN yang diperiksa. Tidak ada data pelamar yang disimpan.';
+                $run->update([
+                    'status' => 'failed',
+                    'records_received' => 0,
+                    'finished_at' => now(),
+                    'error_message' => $message,
+                ]);
+                $this->error($message);
+                return self::FAILURE;
+            }
+
             $run->update([
                 'status' => 'success',
                 'records_received' => $result['saved'],
@@ -33,16 +48,9 @@ class SyncBknApplicantStats extends Command
                 'error_message' => null,
             ]);
 
-            $this->info('Pemeriksaan publikasi selesai.');
-            $this->line('Artikel diperiksa: ' . number_format($result['checked'], 0, ',', '.'));
-            $this->line('Snapshot instansi disimpan/diperbarui: ' . number_format($result['saved'], 0, ',', '.'));
-
-            if (empty($result['saved'])) {
-                $this->warn('Belum ditemukan tabel resmi BKN dengan kolom Instansi, Pelamar, dan Submit. Data lama tidak diubah.');
-            } else {
-                foreach ($result['sources'] as $source) {
-                    $this->line('Sumber: ' . $source);
-                }
+            $this->info('Snapshot statistik instansi berhasil disimpan.');
+            foreach ($result['sources'] as $source) {
+                $this->line('Sumber: ' . $source);
             }
 
             return self::SUCCESS;
