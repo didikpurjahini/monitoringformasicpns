@@ -102,22 +102,36 @@ class BknApplicantStatsService
             $sourceHash = hash('sha256', $html);
 
             foreach ($rows as $row) {
-                DB::table('applicant_stat_snapshots')->updateOrInsert(
-                    [
-                        'agency_id' => $row['agency_id'],
-                        'captured_at' => $capturedAt->format('Y-m-d H:i:s'),
-                    ],
-                    [
-                        'applicants' => $row['applicants'],
-                        'submitted' => $row['submitted'],
-                        'source_url' => $sourceUrl,
-                        'source_name' => $sourceTitle,
-                        'source_published_at' => $publishedAt->format('Y-m-d H:i:s'),
-                        'source_hash' => $sourceHash,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
-                );
+                $snapshotKey = [
+                    'agency_id' => $row['agency_id'],
+                    'captured_at' => $capturedAt->format('Y-m-d H:i:s'),
+                ];
+
+                $snapshotValues = [
+                    'applicants' => $row['applicants'],
+                    'submitted' => $row['submitted'],
+                    'source_url' => $sourceUrl,
+                    'source_name' => $sourceTitle,
+                    'source_published_at' => $publishedAt->format('Y-m-d H:i:s'),
+                    'source_hash' => $sourceHash,
+                    'updated_at' => now(),
+                ];
+
+                $exists = DB::table('applicant_stat_snapshots')
+                    ->where($snapshotKey)
+                    ->exists();
+
+                if ($exists) {
+                    DB::table('applicant_stat_snapshots')
+                        ->where($snapshotKey)
+                        ->update($snapshotValues);
+                } else {
+                    DB::table('applicant_stat_snapshots')->insert(
+                        array_merge($snapshotKey, $snapshotValues, [
+                            'created_at' => now(),
+                        ])
+                    );
+                }
                 $saved++;
             }
 
