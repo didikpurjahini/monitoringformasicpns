@@ -115,6 +115,26 @@ class MonitoringController extends Controller
         }
 
         $agencies = $query->orderBy('name')->paginate(15)->withQueryString();
+
+        // Hitung indikator persaingan dari snapshot pelamar terbaru dan total kuota instansi.
+        $agencies->getCollection()->transform(function ($agency) {
+            $quota = (int) $agency->quota_total;
+            $applicants = (int) $agency->applicants_count;
+            $submitted = (int) $agency->submitted_count;
+
+            $agency->applicant_quota_percent = $quota > 0
+                ? round(($applicants / $quota) * 100, 2)
+                : null;
+            $agency->submitted_quota_percent = $quota > 0
+                ? round(($submitted / $quota) * 100, 2)
+                : null;
+            $agency->applicants_per_formation = $quota > 0
+                ? round($applicants / $quota, 2)
+                : null;
+
+            return $agency;
+        });
+
         $categories = DB::table('agencies')->whereNotNull('category')
             ->where('category', '<>', '')->distinct()->orderBy('category')->pluck('category');
 
